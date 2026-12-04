@@ -1,5 +1,11 @@
 # ReVIctory
 
+> **中文界面分支 / Chinese UI fork:** this is a personal fork of
+> [ReTerryDavis/ReVIctory](https://github.com/ReTerryDavis/ReVIctory) that
+> translates the in-game **F1 menu** into Chinese. It changes no rendering,
+> translation or pipeline code. What changed, how to build it and how it stays
+> in sync with upstream: **[README.zh-CN.md](README.zh-CN.md)**（中文说明）.
+
 A fork of [VIctory](https://github.com/Marvisak/VIctory), an independent,
 clean-room compatibility layer that runs an Xbox Series title natively on Windows
 from files you supply yourself. This fork primarily targets AMD RDNA 4 (Radeon RX
