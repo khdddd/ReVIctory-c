@@ -684,6 +684,7 @@ impl Panel {
         let ctx = self.ctx.get_or_insert_with(|| {
             let ctx = egui::Context::default();
             ui::apply_style(&ctx);
+            crate::overlay::fonts::install(&ctx);
             ctx
         });
         let interactive = menu || picker;

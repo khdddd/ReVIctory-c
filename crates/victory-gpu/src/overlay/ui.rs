@@ -328,13 +328,231 @@ pub(crate) enum Tab {
 }
 
 const TABS: [(Tab, &str); 6] = [
-    (Tab::Display, "Display"),
-    (Tab::Graphics, "Graphics"),
-    (Tab::Lighting, "Lighting"),
-    (Tab::Overlay, "Overlay"),
-    (Tab::Cheats, "Cheats"),
-    (Tab::Dev, "Dev"),
+    (Tab::Display, "显示"),
+    (Tab::Graphics, "画面"),
+    (Tab::Lighting, "光照"),
+    (Tab::Overlay, "叠加"),
+    (Tab::Cheats, "秘籍"),
+    (Tab::Dev, "开发"),
 ];
+
+/// Chinese text for a label the menu shows. English stays the key (it is what
+/// `live` and the code compare against), so a missing entry simply shows the
+/// English label instead of breaking anything.
+fn zh(s: &str) -> &str {
+    match s {
+        // The tabs (see `TABS`).
+        "Display" => "显示",
+        "Graphics" => "画面",
+        "Lighting" => "光照",
+        "Overlay" => "叠加",
+        "Cheats" => "秘籍",
+        "Dev" => "开发",
+        // Light and look.
+        "Indirect light" => "间接光",
+        "Real camera" => "真实相机",
+        "Crease shading" => "折痕阴影",
+        "Crease strength" => "折痕强度",
+        "Crease radius" => "折痕半径",
+        "Air glow limit" => "空气辉光上限",
+        "Glass & smoke limit" => "玻璃与烟雾上限",
+        "Light settle time" => "光照稳定时间",
+        "Snap above" => "吸附阈值",
+        "Reflection stand-in" => "反射替身",
+        "Glass reflections" => "玻璃反射",
+        "Water reflections" => "水面反射",
+        "Pre-denoise ray misses" => "预降噪光线缺失",
+        "Off-screen local lights" => "屏外局部光",
+        "Secondary views" => "次级视图",
+        "Laser depth collisions" => "激光深度碰撞",
+        "Particle depth collisions" => "粒子深度碰撞",
+        "Reflection limit" => "反射上限",
+        "Reflection floor" => "反射下限",
+        "Reflections: sky-lit test" => "反射：天光测试",
+        "Local outdoors gate" => "室外局部光门限",
+        // Frame pacing and pipelines.
+        "Frame rate cap" => "帧率上限",
+        "Frame interval" => "帧间隔",
+        "Pipeline wait" => "管线等待",
+        "Occlusion image fallback" => "遮挡图回退",
+        "Trees: copy culling tables" => "树木：复制剔除表",
+        "Don't wait for remaps" => "不等重映射",
+        "Hot textures" => "热纹理",
+        // Overlay, HUD and developer entries.
+        "Overlay scale" => "叠加层缩放",
+        "HUD opacity" => "HUD 不透明度",
+        "Frame-time graph" => "帧时间图",
+        "CPU & RAM" => "CPU 与内存",
+        "Developer HUD metrics" => "开发者 HUD 指标",
+        "Startup card" => "启动卡片",
+        "Cheats tab" => "秘籍标签页",
+        "Developer Mode tab" => "开发者模式标签页",
+        // Post-processing.
+        "Frame generation" => "帧生成",
+        "Vignette" => "暗角",
+        "Depth of field" => "景深",
+        _ => s,
+    }
+}
+
+/// Chinese for a section header, a row name or a summary key. Matched without
+/// regard to case (the call sites write them in mixed case), and an unknown
+/// string comes back unchanged.
+fn zh_ci(s: &str) -> &str {
+    const TABLE: &[(&str, &str)] = &[
+        // Section headers.
+        ("Performance & Frame Pacing", "性能与帧节奏"),
+        ("Post-Processing", "后处理"),
+        ("Session Summary", "会话概览"),
+        ("Quick Quality Preset", "快速画质预设"),
+        ("Shadows", "阴影"),
+        ("Lighting & Reflections", "光照与反射"),
+        ("World & Detail", "世界与细节"),
+        ("Water & Particles", "水面与粒子"),
+        ("Other", "其他"),
+        ("Ambient & Crease Lighting", "环境光与折痕光照"),
+        ("Indoor Reflections", "室内反射"),
+        ("F3 Performance HUD", "F3 性能面板"),
+        ("F3 HUD Metrics", "F3 面板指标"),
+        ("Interface & Extra Tabs", "界面与额外标签页"),
+        ("Advanced", "高级"),
+        ("Developer", "开发者"),
+        // Summary and row keys.
+        ("Output", "输出"),
+        ("Upscaler", "上采样"),
+        ("Frame gen", "帧生成"),
+        ("Adapter", "显卡"),
+        ("Framerate cap", "帧率上限"),
+        ("Upscaler quality", "上采样质量"),
+        ("FSR version", "FSR 版本"),
+        ("Show F3 HUD", "显示 F3 面板"),
+        ("HUD layout", "面板布局"),
+        ("HUD position", "面板位置"),
+        ("Active", "当前"),
+        ("Next launch", "下次启动"),
+        ("Variables", "变量"),
+        // Row subtitles.
+        ("Applies immediately & saves across runs.", "立即生效，并保存在各次运行之间。"),
+        ("Applies immediately & saves across runs", "立即生效，并保存在各次运行之间"),
+        ("Switches at the next frame (FFX's swap chain is in place).", "下一帧生效（FFX 交换链已就位）。"),
+        ("Switches live on next frame", "下一帧即时生效"),
+        ("Live when PC FSR is active", "PC FSR 启用时即时生效"),
+        ("Hotkey: F3 · Remembers state across restarts", "F3 · 重启后仍记住状态"),
+        ("Hover: F3 · Remembers state across restarts", "F3 · 重启后仍记住状态"),
+        ("Frameless, Compact Bar, Telemetry Card, or Compact Badge", "无边框 / 紧凑条 / 遥测卡 / 紧凑徽标"),
+        ("Submit ms & Late command lists", "提交耗时与迟到命令列表"),
+        ("Adds Cheats tab to F1 drawer", "在 F1 面板里增加「秘籍」标签页"),
+        ("Adds Dev telemetry, tools & deep tuning tab", "增加开发者遥测、工具与深度调参标签页"),
+        ("Hotkeys: F5 / F7", "快捷键：F5 / F7"),
+        ("Hotkeys: F6 / F7", "快捷键：F6 / F7"),
+        ("Depth contact AO · Hotkey: F8", "深度接触 AO · 快捷键：F8"),
+        ("Prevents sky bleed on indoor floors when RT is off", "关闭光追时防止室内地面透出天空光"),
+        ("How dark creases get.", "折痕的明暗程度。"),
+        ("Adjusts this in-game graphics tier. Stage changes, then click Apply in the footer to rebuild live.", "调整该画质档位。改动先暂存，再点底部的「应用」实时重建。"),
+        (
+            "17 advanced lighting stand-in parameters (probe settle, ray-miss bounds, glass/water gates, depth collisions) are kept in the opt-in Dev tab.",
+            "17 个高级光照替身参数（探针稳定、光线缺失边界、玻璃/水面门限、深度碰撞）放在可选的「开发」标签页里。",
+        ),
+        // Buttons and presets.
+        ("Restore Launch Lighting (F5)", "恢复启动光照 (F5)"),
+        ("Restore Launch Lighting (F9)", "恢复启动光照 (F9)"),
+        ("Enable Dev Tab", "启用开发者标签页"),
+        ("Revert", "撤销"),
+        ("Performance", "性能"),
+        ("Balanced", "均衡"),
+        ("High", "高"),
+        ("Ultra", "超高"),
+        // Setting descriptions (the hover panel's text).
+        ("The stand-in for the traced indirect light: the estimate's share, or the constant. 0 leaves the title's own output. F6 / F7 step it.", "间接光替身：估计值的占比，或固定常量。0 表示沿用游戏自身的输出。F6 / F7 调节。"),
+        ("Read each view's near plane and vertical field of view from the game's view constants. Off: fixed 0.1 m and 0.45 as before.", "从游戏的视图常量读取每个视图的近平面与垂直视场角。关闭：沿用原来的固定 0.1 m 与 0.45。"),
+        ("Darken the stand-in's light in corners and creases, from the scene's depth (F8).", "依据场景深度，在角落与折痕处压暗替身光照（F8）。"),
+        ("How dark creases get.", "折痕的压暗程度。"),
+        ("How far around a point creases are looked for.", "在一点周围多大范围内寻找折痕。"),
+        ("The most the air scatters, as a multiple of the light around (the brown veil at sunset). 0 keeps the title's.", "空气散射的最大强度，按周围光线的倍数计（即日落时那层褐色薄雾）。0 表示沿用游戏自身的设定。"),
+        ("Bounds the alpha light froxels indoors (glass, smoke, particles, haze) to this multiple of the light around, leaving outdoors, windows and zeros alone. 0 keeps the title's.", "把室内的 alpha 光体素（玻璃、烟雾、粒子、薄雾）限制在周围光线的这个倍数内，室外、窗户与零值不受影响。0 表示沿用游戏自身的设定。"),
+        ("How fast the light around follows when you walk in or out. 0: a fixed share a frame, as before.", "进出室内时，周围光线跟随的速度。0：与原来一样，每帧固定比例。"),
+        ("A change of the light around by more than this factor is taken at once, as a new room is. 0: never.", "周围光线变化超过这个倍数时立即采用，视作进入了新房间。0：从不。"),
+        ("Without traced rays reflections show the sky, indoors too. Above 0, what a surface reflects is held near the light the estimate has for the reflected direction (where that way is sky, the title's stays). 0 leaves the title's reflections. Needs the indirect light's estimate.", "没有追踪光线时，反射显示的是天空——室内也一样。大于 0 时，表面反射的亮度被限制在估计值对该反射方向给出的光附近（该方向是天空时，仍用游戏自身的）。0 表示保留游戏自身的反射。需要间接光估计。"),
+        ("Bounds reflections in glass indoors (windows, windscreens, bottles) using the same estimate and sky-lit test as opaque reflections. 0 keeps the title's.", "用与不透明反射相同的估计和天光判据，限制室内玻璃（窗户、挡风玻璃、瓶子）的反射。0 表示沿用游戏自身的设定。"),
+        ("Bounds sky reflections in covered water (under bridges, piers, indoor pools) using the same estimate and sky-lit test as opaque reflections. 0 keeps the title's.", "用与不透明反射相同的估计和天光判据，限制被遮挡水面（桥下、码头下、室内泳池）的天空反射。0 表示沿用游戏自身的设定。"),
+        ("Bounds missed reflection rays right after CS_RayMiss (1280x720) before spatial and temporal denoising using each ray's own packed direction. Better normals on curved glass and water. 0 disables.", "在空间与时间降噪之前，用每条光线自带的打包方向限制 CS_RayMiss（1280×720）之后未命中的反射光线。曲面玻璃与水面的法线更准。0 表示关闭。"),
+        ("Adds nearby behind-camera lamps and signs from the title's uploaded light list into the ambient estimate so rooms stay warm when lamps leave the screen. 0 disables.", "把游戏上传的光源列表里镜头后方附近的路灯和招牌加入环境估计，让灯离开画面后房间仍然温暖。0 表示关闭。"),
+        ("Fills black probe misses and bounds indoor sky spikes in views where screen probes do not run (pause menu, wardrobe, mirrors). 0 leaves the title's.", "在屏幕探针不运行的视图（暂停菜单、衣柜、镜子）里填补探针未命中的黑色，并限制室内天空的异常尖峰。0 表示沿用游戏自身的设定。"),
+        ("Marches weapon laser sights against cached scene depth so beams stop at walls and obstacles instead of passing through geometry.", "用缓存的场景深度对武器激光瞄具做步进检测，让光束停在墙壁和障碍物上，而不是穿过几何体。"),
+        ("Bounces ray-traced GPU particles (sparks, debris) off cached scene depth instead of passing through floors and walls.", "让光追 GPU 粒子（火花、碎屑）在缓存的场景深度上反弹，而不是穿过地板和墙壁。"),
+        ("The most a surface reflects, as a multiple of the light from the reflected direction. Lower: duller floors indoors.", "表面反射的最大强度，按反射方向光线的倍数计。数值越低，室内地面越暗哑。"),
+        ("What is darker than this share of the light from the reflected direction is raised to it (reflections left black). 0: none.", "比反射方向光线这个比例更暗的部分会被提升到该值（反射保持黑色）。0：不处理。"),
+        ("A view keeps the title's sky in its reflections (as out of doors) only where the game's own diffuse light is the sky's. Off: a room whose lamps light the screen, or with a window, may count as out of doors, and smooth surfaces there (eyes, glossy floors) reflect the sky.", "只有游戏自身的漫反射光就是天空光时，该视图才在反射里保留游戏自身的天空（如同室外）。关闭：靠灯光照亮的房间或带窗户的房间可能被判为室外，其中的光滑表面（眼睛、光亮地板）会反射天空。"),
+        ("Evaluate the outdoors and sky-lit gate per place from local diffuse light instead of a single whole-view median, so tunnel mouths, open garages and under-bridge water stay bounded while daylight outside stays untouched.", "按局部漫反射光逐个位置判定“室外/天光”门限，而不是整屏取一个中位数，这样隧道口、敞开式车库和桥下水面仍受限制，而室外的日光不受影响。"),
+        ("Our frame clock and the game's own limiter go at the interval below, at once, and it is kept for later runs. Without VICTORY_FRAME_INTERVAL_MS at launch the game's own limiter stays at its rate, so only slowing down works.", "我们的帧时钟与游戏自带的限帧器一同按下面的间隔运行，立即生效，并保存供后续运行使用。启动时未设置 VICTORY_FRAME_INTERVAL_MS 时，游戏自带限帧器保持原速率，因此只能往下降。"),
+        ("Our frame clock's interval: 16.667 ms is 60 fps, 33.333 is 30, 0 does not wait.", "我们帧时钟的间隔：16.667 ms 为 60 fps，33.333 为 30，0 表示不等待。"),
+        ("How long a title frame may wait for host pipelines being made (all threads together); past it the draw is skipped this frame.", "一个游戏帧最多等待主机管线创建多久（所有线程合计）；超过就跳过这一帧的绘制。"),
+        ("Fix for objects that vanish for a blink (trees, buildings, cars): when the game's small CPU occlusion image is not uploaded yet for a frame, the culling reads 'far away' instead of 'right at the camera', so nothing is hidden by it that frame.", "修复物体一闪消失（树木、建筑、车辆）：当游戏那块小的 CPU 遮挡图某一帧还没上传时，剔除改按“很远”处理而不是“就在镜头前”，这一帧就不会被它遮掉东西。"),
+        ("Copies UAV tables used by culling passes at record time so the game rewriting its slots for the next frame cannot send culling results into the wrong buffer or null (trees, terrain pieces and shadows vanishing for a frame).", "在记录时复制剔除通道用到的 UAV 表，这样游戏为下一帧改写槽位时，不会把剔除结果写进错误的缓冲或空值（树木、地形块和阴影闪一帧）。"),
+        ("A texture refresh that finds the runtime remapping memory reads through the kernel instead of waiting; such a texture may show a frame later.", "纹理刷新遇到运行时正在重映射内存时，改为通过内核读取而不是等待；这样的纹理可能晚一帧显示。"),
+        ("Textures written through other views (videos, loading screens) are checked every frame for a while, not every eighth.", "通过其它视图写入的纹理（视频、加载画面）会在一段时间内每帧检查，而不是每八帧一次。"),
+        ("Scales both the F3 HUD and the F1 drawer (also follows display height). Remembered for future runs.", "同时缩放 F3 面板和 F1 抽屉（也随显示高度变化）。会记住供后续运行使用。"),
+        ("Controls background opacity on boxed F3 HUD styles (Ticker, Card, Pill) and text scrim contrast on Frameless.", "控制带框 F3 样式（紧凑条、遥测卡、紧凑徽标）的背景不透明度，以及无边框样式的文字衬底对比度。"),
+        ("Shows the live frame-time sparkline on the F3 HUD.", "在 F3 面板上显示实时的帧时间折线。"),
+        ("Shows overall CPU load and system memory usage on the F3 HUD.", "在 F3 面板上显示整体 CPU 占用与系统内存使用。"),
+        ("Shows translator timings (Submit ms and Late command lists) on the F3 HUD. Off by default to keep gameplay uncluttered.", "在 F3 面板上显示翻译器耗时（提交毫秒数与迟到命令列表）。默认关闭，以免干扰游玩。"),
+        ("Shows the small progress card in the top-right corner while shaders and pipelines load at launch. Remembered for future runs.", "启动时在右上角显示小块进度卡片，直到着色器与管线加载完成。会记住供后续运行使用。"),
+        ("Shows the Cheats tab in the F1 drawer (story mode: God Mode, heal, cash, wanted level, vehicle repair, weather, time, vehicle spawn). Off by default.", "在 F1 抽屉里显示「秘籍」标签页（故事模式：无敌、治疗、加钱、通缉等级、修车、天气、时间、刷车）。默认关闭。"),
+        ("Shows the Dev tab with full telemetry, translator & pipeline stats, diagnostic dumps, streaming switches, 17 internal lighting sliders, and VICTORY_* launch variables.", "显示「开发」标签页：完整遥测、翻译器与管线统计、诊断转储、流送开关、17 个内部光照滑块，以及 VICTORY_* 启动变量。"),
+        ("AMD FSR or NVIDIA DLSS frame generation: generated frames between each two of the game's, from the PC upscaler's depth and motion vectors. Live once the run started with it (FFX or Streamline swap chain); otherwise from the next start. The game's HUD is kept out of interpolation (VICTORY_FRAMEGEN_HUDLESS). Remembered for the next runs.", "AMD FSR 或 NVIDIA DLSS 的帧生成：用 PC 上采样器的深度与运动矢量，在游戏的两帧之间生成一帧。本次运行启动时已开启则即时生效（FFX 或 Streamline 交换链），否则下次启动生效。游戏 HUD 不参与插帧（VICTORY_FRAMEGEN_HUDLESS）。会记住供后续运行使用。"),
+        ("Darkens screen corners and edges via the game's PostFX vignette layers (TimeCycle and effect vignettes). Switches live on the next frame and is remembered for future runs.", "通过游戏自身的 PostFX 暗角层（TimeCycle 与效果暗角）压暗画面四角与边缘。下一帧即时生效，并记住供后续运行使用。"),
+        ("Blurs out-of-focus foreground and background areas in gameplay and cutscenes via the game's DoF pass. Turning off skips the DoF passes cleanly on the next frame and is remembered for future runs.", "通过游戏的景深通道，在游玩与过场中模糊焦点之外的前景与背景。关闭后下一帧会干净地跳过景深通道，并记住供后续运行使用。"),
+        // Dev tab headers.
+        ("LIVE TELEMETRY & MEMORY", "实时遥测与内存"),
+        ("DIAGNOSTIC TOOLS", "诊断工具"),
+        ("STREAMING & PIPELINE PLUMBING", "流送与管线内部"),
+        ("LIGHTING STAND-IN INTERNALS (17)", "光照替身内部参数 (17)"),
+        // Inspector titles of the rows that carry their own.
+        ("Upscaler quality preset", "上采样画质预设"),
+        ("Show F3 performance HUD", "显示 F3 性能面板"),
+        ("Framerate cap", "帧率上限"),
+        ("Upscaler quality", "上采样质量"),
+        ("FSR version", "FSR 版本"),
+        ("HUD layout", "面板布局"),
+        ("HUD position", "面板位置"),
+        // Inspector bodies.
+        (
+            "Shadow map tile resolution for headlights, streetlamps, and indoor lights (0: 384 px, 1–2: 512 px, 3: 1024 px).",
+            "车灯、路灯和室内光源的阴影贴图瓦片分辨率（0：384 px，1–2：512 px，3：1024 px）。",
+        ),
+        // Badges.
+        ("LIVE", "实时"),
+        ("NEXT RUN", "下次启动"),
+        ("PENDING", "待应用"),
+        // Inspector titles the Display and Overlay tabs carry themselves.
+        ("AMD FSR Version", "AMD FSR 版本"),
+        ("F3 HUD Layout", "F3 面板布局"),
+        ("F3 HUD Position", "F3 面板位置"),
+        // Inspector bodies of those rows.
+        (
+            "Locks both ReVIctory's frame clock and the game's internal limiter to a single target rate — or Uncapped for maximum FPS. Remembered across launches.",
+            "把 ReVIctory 的帧时钟和游戏自带的限帧器一起锁到同一个目标帧率——或选「不限制」以获取最高帧数。会跨启动记住。",
+        ),
+        (
+            "Switches between FSR 3.1 and FSR 4 (where supported by the GPU). Applies immediately when running with the PC FSR upscaler.",
+            "在 FSR 3.1 与 FSR 4（显卡支持时）之间切换。使用 PC FSR 上采样器时立即生效。",
+        ),
+        (
+            "Toggles the in-game F3 telemetry overlay. Your open or closed choice is saved in overlay.txt and restored on the next launch.",
+            "开关游戏内的 F3 遥测面板。你的开关状态会存进 overlay.txt，下次启动时恢复。",
+        ),
+        (
+            "Choose how the F3 performance overlay is drawn: Frameless (shadowed telemetry with no box), Compact Bar, Telemetry Card, or Compact Badge.",
+            "选择 F3 性能面板的绘制方式：无边框（带投影的遥测数据、没有外框）、紧凑条、遥测卡，或紧凑徽标。",
+        ),
+    ];
+    for (en, cn) in TABLE {
+        if en.eq_ignore_ascii_case(s) {
+            return cn;
+        }
+    }
+    s
+}
 
 /// Tabs shown: 4 clean player tabs by default, plus opt-in Cheats and Dev tabs.
 fn shown_tabs() -> impl Iterator<Item = (Tab, &'static str)> {
@@ -429,7 +647,7 @@ const FSR_PROFILES: [(&str, &str); 5] = [
     ("performance", "Performance · 1080p"),
     ("ultra-performance", "Ultra Perf · 720p"),
 ];
-const FSR_VERSIONS: [(&str, &str); 2] = [("3", "FSR 3.1"), ("4", "FSR 4 (auto)")];
+const FSR_VERSIONS: [(&str, &str); 2] = [("3", "FSR 3.1"), ("4", "FSR 4（自动）")];
 
 /// What the saved settings say for the next start (`fsr_profile`,
 /// `fsr_version`), with the defaults (off, 3) for anything else.
@@ -519,7 +737,7 @@ fn section_label(ui: &mut egui::Ui, title: &str) {
         ui.spacing_mut().item_spacing.x = 6.0;
         let (bar_r, _) = ui.allocate_exact_size(vec2(2.0, 11.0), Sense::hover());
         ui.painter().rect_filled(bar_r, 0.0, ROSE);
-        ui.label(RichText::new(title.to_ascii_uppercase()).size(10.0).strong().color(DIM));
+        ui.label(RichText::new(zh_ci(title).to_ascii_uppercase()).size(10.0).strong().color(DIM));
     });
     ui.add_space(2.0);
 }
@@ -531,7 +749,7 @@ fn pill_badge(ui: &mut egui::Ui, text: &str, bg: Color32, fg: Color32) {
         .corner_radius(2.0)
         .inner_margin(Margin::symmetric(5, 1))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).size(9.0).strong().monospace().color(fg));
+            ui.label(RichText::new(zh_ci(text)).size(9.0).strong().monospace().color(fg));
         });
 }
 
@@ -545,7 +763,7 @@ fn chip_button(ui: &mut egui::Ui, text: &str, active: bool, enabled: bool) -> eg
     };
     ui.add_enabled(
         enabled,
-        egui::Button::new(RichText::new(text).size(11.0).strong().color(fg))
+        egui::Button::new(RichText::new(zh_ci(text)).size(11.0).strong().color(fg))
             .fill(fill)
             .stroke(stroke)
             .corner_radius(2.0)
@@ -698,7 +916,7 @@ fn glass_row(
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 5.0;
-                        ui.label(RichText::new(label).size(12.0).strong().color(TEXT));
+                        ui.label(RichText::new(zh_ci(label)).size(12.0).strong().color(TEXT));
                         if modified {
                             let (dot, _) = ui.allocate_exact_size(vec2(4.0, 4.0), Sense::hover());
                             ui.painter().rect_filled(dot, 0.0, ROSE);
@@ -708,7 +926,7 @@ fn glass_row(
                         }
                     });
                     if let Some((sub, col)) = subtitle {
-                        ui.label(RichText::new(sub).size(10.5).color(col));
+                        ui.label(RichText::new(zh_ci(sub)).size(10.5).color(col));
                     }
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -730,7 +948,7 @@ fn glass_row(
 
 fn kv(ui: &mut egui::Ui, key: &str, value: impl Into<String>, color: Color32) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new(key).size(11.0).color(DIM));
+        ui.label(RichText::new(zh_ci(key)).size(11.0).color(DIM));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.label(RichText::new(value.into()).size(11.0).monospace().color(color));
         });
@@ -1190,7 +1408,7 @@ fn entry_row(
 ) {
     let mut changed = false;
     let key = e.name();
-    let active = glass_row(ui, state, key, e.label, subtitle, None, e.changed(), |ui| match e.kind {
+    let active = glass_row(ui, state, key, zh(e.label), subtitle, None, e.changed(), |ui| match e.kind {
         Kind::Bool(b) => {
             let mut on = b.get();
             if vice_toggle(ui, &mut on).changed() {
@@ -1225,7 +1443,7 @@ fn entry_row(
     }
     if active {
         *inspector = InspectorInfo {
-            title: e.label.to_owned(),
+            title: zh(e.label).to_owned(),
             body: e.description.to_owned(),
             reset_entry: Some(e.name()),
         };
@@ -1333,7 +1551,7 @@ fn display_tab(ui: &mut egui::Ui, stats: &Stats, state: &mut MenuState, inspecto
     if prof_active {
         *inspector = InspectorInfo {
             title: "Upscaler Quality Preset".to_owned(),
-            body: "Selects the PC upscaling render preset (Quality / Balanced / Performance) used by NVIDIA DLSS or AMD FSR on the next launch.".to_owned(),
+            body: "选择 PC 上采样的渲染预设（质量 / 均衡 / 性能），供 NVIDIA DLSS 或 AMD FSR 在下次启动时使用。".to_owned(),
             reset_entry: None,
         };
     }
@@ -1414,33 +1632,35 @@ fn display_tab(ui: &mut egui::Ui, stats: &Stats, state: &mut MenuState, inspecto
 
 fn knob_label(name: &str) -> &'static str {
     match name {
-        "ambientLightingQuality" => "Ambient lighting",
-        "directionalShadowQuality" => "Sun shadows",
-        "globalIlluminationQuality" => "Global illumination",
-        "hairQuality" => "Hair",
-        "lightingQuality" => "Lighting",
-        "localShadowQuality" => "Local light shadows",
-        "mirrorQuality" => "Mirrors",
-        "particleQuality" => "Particles",
-        "reflectionQuality" => "Reflections",
-        "taa" => "Anti-aliasing",
-        "tessellation" => "Tessellation",
-        "textureQuality" => "Textures",
-        "volumetricsQuality" => "Volumetrics",
-        "waterQuality" => "Water",
-        "decalQuality" => "Decals",
-        "particleLightingQuality" => "Particle lighting",
-        "scatteringVolumeQuality" => "Light scattering",
-        "terrainQuality" => "Terrain",
-        "terrainShadowQuality" => "Terrain shadows",
-        "treeQuality" => "Trees",
-        "imposterQuality" => "Far trees",
-        "volumetricsLightingQuality" => "Volumetric lighting",
-        "waterLightingQuality" => "Water lighting",
-        "waterReflectionQuality" => "Water reflections",
-        "waterRefractionQuality" => "Water refraction",
-        "waterSimulationQuality" => "Water simulation",
-        "waterTessellationQuality" => "Water tessellation",
+        "ambientLightingQuality" => "环境光",
+        "directionalShadowQuality" => "太阳阴影",
+        "globalIlluminationQuality" => "全局光照",
+        "hairQuality" => "头发",
+        "lightingQuality" => "光照",
+        "localShadowQuality" => "局部光阴影",
+        "mirrorQuality" => "镜面",
+        "particleQuality" => "粒子",
+        "reflectionQuality" => "反射",
+        "taa" => "抗锯齿",
+        "tessellation" => "曲面细分",
+        "textureQuality" => "纹理",
+        "volumetricsQuality" => "体积雾",
+        "waterQuality" => "水面",
+        "decalQuality" => "贴花",
+        "particleLightingQuality" => "粒子光照",
+        "scatteringVolumeQuality" => "光散射",
+        "terrainQuality" => "地形",
+        "terrainShadowQuality" => "地形阴影",
+        "treeQuality" => "树木",
+        "imposterQuality" => "远景树木",
+        "volumetricsLightingQuality" => "体积光照",
+        "waterLightingQuality" => "水面光照",
+        "waterReflectionQuality" => "水面反射",
+        "waterRefractionQuality" => "水面折射",
+        "waterSimulationQuality" => "水面模拟",
+        "waterTessellationQuality" => "水面细分",
+        "computeScratchQuality" => "计算暂存质量",
+        "volumetricsRaymarchQuality" => "体积雾步进质量",
         _ => "",
     }
 }
@@ -1473,57 +1693,57 @@ fn knob_category(name: &str) -> &'static str {
 
 fn knob_description(name: &str) -> &'static str {
     match name {
-        "directionalShadowQuality" => "Sunlight shadow cascade resolution (0: 1536 px, 1: 1280 px, 2: 2048 px, 3: 4096 px). Lowering saves significant GPU shadow time.",
-        "localShadowQuality" => "Shadow map tile resolution for headlights, streetlamps, and indoor lights (0: 384 px, 1–2: 512 px, 3: 1024 px).",
-        "globalIlluminationQuality" => "Bounce-lighting fidelity across interiors and streets. High GPU cost in dense urban scenes.",
-        "ambientLightingQuality" => "Ambient sky and bounce fill quality across world geometry.",
-        "reflectionQuality" => "Reflection resolution and update fidelity on glass, water, and vehicles.",
-        "taa" => "Built-in Temporal Anti-Aliasing and subpixel jitter. When DLSS or FSR is active, the upscaler handles temporal anti-aliasing.",
-        "textureQuality" => "Streaming mip bias and surface detail resolution. Directly impacts VRAM usage.",
-        "volumetricsQuality" => "Volumetric fog, clouds, and atmospheric light shafts.",
-        "treeQuality" => "Near-field foliage density, branches, and leaf geometry detail.",
-        "imposterQuality" => "Distant tree and foliage billboard quality.",
-        "waterQuality" => "Ocean and water surface shading detail.",
-        _ => "Adjusts this in-game graphics tier. Stage changes, then click Apply in the footer to rebuild live.",
+        "directionalShadowQuality" => "阳光阴影级联的分辨率（0：1536 px，1：1280 px，2：2048 px，3：4096 px）。调低可显著减少阴影占用的 GPU 时间。",
+        "localShadowQuality" => "车灯、路灯和室内光源的阴影贴图瓦片分辨率（0：384 px，1–2：512 px，3：1024 px）。",
+        "globalIlluminationQuality" => "室内与街道上反弹光（间接光）的精细程度。密集城市场景中 GPU 开销较高。",
+        "ambientLightingQuality" => "世界几何体上环境天光与反弹补光的质量。",
+        "reflectionQuality" => "玻璃、水面与车辆上反射的分辨率与更新精度。",
+        "taa" => "内置的时间抗锯齿与亚像素抖动。开启 DLSS 或 FSR 时，时间抗锯齿由上采样器负责。",
+        "textureQuality" => "流送 mip 偏移与表面细节分辨率。直接影响显存占用。",
+        "volumetricsQuality" => "体积雾、云层与大气光柱。",
+        "treeQuality" => "近景植被的密度、枝干与叶片几何细节。",
+        "imposterQuality" => "远景树木与植被的 billboard（面片）质量。",
+        "waterQuality" => "海洋与水面的着色细节。",
+        _ => "调整该画质档位。改动先暂存，再点底部的「应用」实时重建。",
     }
 }
 
 /// The text of value `v` of a level (used by tooltips and tests).
 pub(crate) fn knob_value(name: &str, v: u32) -> String {
     match (name, v) {
-        ("directionalShadowQuality", 0) => "1536 px cascades".to_owned(),
-        ("directionalShadowQuality", 1) => "1280 px cascades".to_owned(),
-        ("directionalShadowQuality", 2) => "2048 px cascades".to_owned(),
-        ("directionalShadowQuality", 3) => "4096 px cascades".to_owned(),
-        ("localShadowQuality", 0) => "384 px tiles".to_owned(),
-        ("localShadowQuality", 1 | 2) => format!("512 px tiles ({v})"),
-        ("localShadowQuality", 3) => "1024 px tiles".to_owned(),
-        ("taa", 0) => "Off (no TAA, no jitter)".to_owned(),
-        ("taa", 1) => "TAA (Standard)".to_owned(),
-        ("taa", 2) => "TAA High (with pre-pass)".to_owned(),
-        _ => format!("Level {v}"),
+        ("directionalShadowQuality", 0) => "1536 px 级联".to_owned(),
+        ("directionalShadowQuality", 1) => "1280 px 级联".to_owned(),
+        ("directionalShadowQuality", 2) => "2048 px 级联".to_owned(),
+        ("directionalShadowQuality", 3) => "4096 px 级联".to_owned(),
+        ("localShadowQuality", 0) => "384 px 瓦片".to_owned(),
+        ("localShadowQuality", 1 | 2) => format!("512 px 瓦片 ({v})"),
+        ("localShadowQuality", 3) => "1024 px 瓦片".to_owned(),
+        ("taa", 0) => "关（无 TAA、无抖动）".to_owned(),
+        ("taa", 1) => "TAA（标准）".to_owned(),
+        ("taa", 2) => "TAA 高（带预处理）".to_owned(),
+        _ => format!("等级 {v}"),
     }
 }
 
 /// Human-readable short value for the inline stepper.
 fn knob_short_value(name: &str, v: u32) -> String {
     match (name, v) {
-        ("directionalShadowQuality", 0) => "Med · 1536".to_owned(),
-        ("directionalShadowQuality", 1) => "Low · 1280".to_owned(),
-        ("directionalShadowQuality", 2) => "High · 2048".to_owned(),
-        ("directionalShadowQuality", 3) => "Ultra · 4096".to_owned(),
-        ("localShadowQuality", 0) => "Low · 384".to_owned(),
-        ("localShadowQuality", 1) => "Med · 512".to_owned(),
-        ("localShadowQuality", 2) => "High · 512+".to_owned(),
-        ("localShadowQuality", 3) => "Ultra · 1024".to_owned(),
-        ("taa", 0) => "Off".to_owned(),
+        ("directionalShadowQuality", 0) => "中 · 1536".to_owned(),
+        ("directionalShadowQuality", 1) => "低 · 1280".to_owned(),
+        ("directionalShadowQuality", 2) => "高 · 2048".to_owned(),
+        ("directionalShadowQuality", 3) => "超高 · 4096".to_owned(),
+        ("localShadowQuality", 0) => "低 · 384".to_owned(),
+        ("localShadowQuality", 1) => "中 · 512".to_owned(),
+        ("localShadowQuality", 2) => "高 · 512+".to_owned(),
+        ("localShadowQuality", 3) => "超高 · 1024".to_owned(),
+        ("taa", 0) => "关".to_owned(),
         ("taa", 1) => "TAA".to_owned(),
-        ("taa", 2) => "TAA High".to_owned(),
-        (_, 0) => "Low".to_owned(),
-        (_, 1) => "Medium".to_owned(),
-        (_, 2) => "High".to_owned(),
-        (_, 3) => "Ultra".to_owned(),
-        _ => format!("Tier {v}"),
+        ("taa", 2) => "TAA 高".to_owned(),
+        (_, 0) => "低".to_owned(),
+        (_, 1) => "中".to_owned(),
+        (_, 2) => "高".to_owned(),
+        (_, 3) => "超高".to_owned(),
+        _ => format!("档 {v}"),
     }
 }
 
@@ -1592,9 +1812,9 @@ fn graphics_tab(ui: &mut egui::Ui, state: &mut MenuState, inspector: &mut Inspec
 
     section_label(ui, "Quick Quality Preset");
     let sync_status = match settings.update {
-        (0, _) | (_, None) => format!("{} knobs · {:.0}s ago", settings.knobs.len(), settings.at.elapsed().as_secs_f32()),
-        (n, Some(ago)) if ago < 2.0 => format!("{} knobs · sync active ({n})", settings.knobs.len()),
-        (_, Some(ago)) => format!("{} knobs · last sync {ago:.0}s ago", settings.knobs.len()),
+        (0, _) | (_, None) => format!("{} 个画质项 · {:.0} 秒前", settings.knobs.len(), settings.at.elapsed().as_secs_f32()),
+        (n, Some(ago)) if ago < 2.0 => format!("{} 个画质项 · 已同步 ({n})", settings.knobs.len()),
+        (_, Some(ago)) => format!("{} 个画质项 · 上次同步 {ago:.0} 秒前", settings.knobs.len()),
     };
     ui.label(RichText::new(sync_status).size(10.0).color(FAINT));
     egui::Frame::new()
@@ -1621,7 +1841,7 @@ fn graphics_tab(ui: &mut egui::Ui, state: &mut MenuState, inspector: &mut Inspec
             continue;
         }
         ui.add_space(4.0);
-        egui::CollapsingHeader::new(RichText::new(cat.to_ascii_uppercase()).size(10.5).strong().color(ROSE_TEXT))
+        egui::CollapsingHeader::new(RichText::new(zh_ci(cat).to_ascii_uppercase()).size(10.5).strong().color(ROSE_TEXT))
             .id_salt(("gfx cat", *cat))
             .default_open(cat_idx < 3)
             .show(ui, |ui| {
@@ -1660,9 +1880,9 @@ fn graphics_tab(ui: &mut egui::Ui, state: &mut MenuState, inspector: &mut Inspec
                     }
                     if active {
                         let extra = if edited {
-                            format!(" Pending: {} (live: {}).", knob_value(k.name, chosen), knob_value(k.name, k.value))
+                            format!(" 待应用：{}（当前：{}）。", knob_value(k.name, chosen), knob_value(k.name, k.value))
                         } else {
-                            format!(" Current: {}.", knob_value(k.name, k.value))
+                            format!(" 当前：{}。", knob_value(k.name, k.value))
                         };
                         *inspector = InspectorInfo {
                             title: display.to_owned(),
@@ -1722,7 +1942,7 @@ fn lighting_tab(ui: &mut egui::Ui, state: &mut MenuState, ambient_on: bool, insp
         .show(ui, |ui| {
             ui.set_width((ui.available_width() - 2.0).max(160.0));
             ui.label(
-                RichText::new("17 advanced lighting stand-in parameters (probe settle, ray-miss bounds, glass/water gates, depth collisions) are kept in the opt-in Dev tab.")
+                RichText::new(zh_ci("17 advanced lighting stand-in parameters (probe settle, ray-miss bounds, glass/water gates, depth collisions) are kept in the opt-in Dev tab."))
                     .size(10.5)
                     .color(DIM),
             );
@@ -2890,10 +3110,10 @@ pub(crate) fn menu(ctx: &egui::Context, stats: &Stats, state: &mut MenuState, am
                     ui.set_width((inner.width() - 22.0).max(160.0));
                     ui.set_min_height(inspector_h - 16.0);
                     if info.title.is_empty() {
-                        ui.label(RichText::new("Hover any setting for details · Q / E switch tabs").size(10.5).color(FAINT));
+                        ui.label(RichText::new("把鼠标移到设置项上看说明 · Q / E 切换标签").size(10.5).color(FAINT));
                     } else {
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new(info.title.to_ascii_uppercase()).size(10.0).strong().monospace().color(ROSE_TEXT));
+                            ui.label(RichText::new(zh_ci(&info.title).to_ascii_uppercase()).size(10.0).strong().monospace().color(ROSE_TEXT));
                             if let Some(entry_name) = info.reset_entry
                                 && let Some(e) = crate::live::entries().iter().find(|e| e.name() == entry_name)
                                 && e.changed()
@@ -2901,7 +3121,7 @@ pub(crate) fn menu(ctx: &egui::Context, stats: &Stats, state: &mut MenuState, am
                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                     if ui
                                         .add(
-                                            egui::Button::new(RichText::new("Reset").size(10.0).strong().color(TEXT))
+                                            egui::Button::new(RichText::new("重置").size(10.0).strong().color(TEXT))
                                                 .fill(GLASS_PANEL_HOVER)
                                                 .stroke(Stroke::new(1.0f32, BORDER_GLASS))
                                                 .corner_radius(2.0)
@@ -2914,7 +3134,7 @@ pub(crate) fn menu(ctx: &egui::Context, stats: &Stats, state: &mut MenuState, am
                                 });
                             }
                         });
-                        ui.label(RichText::new(&info.body).size(11.0).color(DIM));
+                        ui.label(RichText::new(zh_ci(&info.body)).size(11.0).color(DIM));
                     }
                 })
                 .response;
@@ -2926,7 +3146,7 @@ pub(crate) fn menu(ctx: &egui::Context, stats: &Stats, state: &mut MenuState, am
             rose_rule(&mut body_ui);
             body_ui.horizontal(|ui| {
                 let cap_badge = short_fps_cap_badge(crate::live::FRAME_INTERVAL_SET.get(), crate::live::FRAME_INTERVAL_MS.get());
-                ui.label(RichText::new(format!("{cap_badge} · F1/ESC close · Q/E tabs")).size(10.0).monospace().color(DIM));
+                ui.label(RichText::new(format!("{cap_badge} · F1/ESC 关闭 · Q/E 切换标签")).size(10.0).monospace().color(DIM));
 
                 if state.tab == Tab::Graphics {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -2934,7 +3154,7 @@ pub(crate) fn menu(ctx: &egui::Context, stats: &Stats, state: &mut MenuState, am
                         let settings = super::feed::title_settings();
                         let editable = settings.as_ref().is_some_and(|s| s.edit.is_ok());
                         let pending = state.title_edits.len();
-                        let apply_lbl = if pending > 0 { format!("Apply ({pending})") } else { "Apply".to_owned() };
+                        let apply_lbl = if pending > 0 { format!("应用 ({pending})") } else { "应用".to_owned() };
                         let apply_clicked = chip_button(ui, &apply_lbl, pending > 0, editable).clicked() || (editable && pending > 0 && enter_pressed);
                         if apply_clicked {
                             let changes = if !state.title_edits.is_empty() {
@@ -3190,15 +3410,15 @@ pub(crate) mod tests {
 
     #[test]
     fn levels_are_named() {
-        assert_eq!(knob_value("directionalShadowQuality", 3), "4096 px cascades");
-        assert_eq!(knob_value("taa", 0), "Off (no TAA, no jitter)");
+        assert_eq!(knob_value("directionalShadowQuality", 3), "4096 px 级联");
+        assert_eq!(knob_value("taa", 0), "关（无 TAA、无抖动）");
         assert_eq!(knob_short_value("taa", 1), "TAA");
-        assert_eq!(knob_short_value("taa", 2), "TAA High");
+        assert_eq!(knob_short_value("taa", 2), "TAA 高");
         assert_eq!(knob_label("taa"), "Anti-aliasing");
         let taa = TitleKnob { name: "taa", value: 1, start: 1, max: 2 };
         assert_eq!(knob_choices(&taa), 0..=2);
-        assert_eq!(knob_value("treeQuality", 2), "Level 2");
-        assert_eq!(knob_short_value("treeQuality", 2), "High");
+        assert_eq!(knob_value("treeQuality", 2), "等级 2");
+        assert_eq!(knob_short_value("treeQuality", 2), "高");
         assert_eq!(knob_label("imposterQuality"), "Far trees");
         let k = TitleKnob { name: "treeQuality", value: 5, start: 0, max: 7 };
         assert_eq!(knob_choices(&k), 0..=5);
